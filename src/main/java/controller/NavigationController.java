@@ -37,7 +37,7 @@ public class NavigationController {
         view.getControlPanel().getBtnKeys().addActionListener(e -> view.showPanel(MainView.KEY_CONFIG));
         view.getControlPanel().getBtnKnobs().addActionListener(e -> view.showPanel(MainView.KNOB_CONFIG));
         view.getControlPanel().getBtnProfiles().addActionListener(e -> view.showPanel(MainView.PROFILE_MANAGER));
-        view.getControlPanel().getBtnDevice().addActionListener(e -> view.showPanel(MainView.DEVICE_STATUS));
-        view.getControlPanel().getBtnAbout().addActionListener(e -> view.showPanel(MainView.ABOUT));
+//        view.getControlPanel().getBtnDevice().addActionListener(e -> view.showPanel(MainView.DEVICE_STATUS));
+//        view.getControlPanel().getBtnAbout().addActionListener(e -> view.showPanel(MainView.ABOUT));
     }
 }
