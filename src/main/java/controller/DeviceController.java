@@ -4,10 +4,24 @@
  */
 package controller;
 
+import model.*;
+
 /**
  *
  * @author thomas
  */
 public class DeviceController {
-    
+    private DeviceManager manager;
+
+    public DeviceController() {
+        manager = new DeviceManager();
+    }
+
+    public DeviceConnection connect() {
+        return manager.connect();
+    }
+
+    public void send(Profile p) {
+        manager.sendProfile(p);
+    }
 }
