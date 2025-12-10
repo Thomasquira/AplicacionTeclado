@@ -1,11 +1,19 @@
 package view;
 
-import javax.swing.*;
-import java.awt.*;
 
-public class MainView extends JFrame {
 
-    public static final String KEY_CONFIG = "keyConfig";
+
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+
+/**
+ *
+ * @author thomas
+ */
+public class MainView extends JFrame{
+     public static final String KEY_CONFIG = "keyConfig";
     public static final String KNOB_CONFIG = "knobConfig";
     public static final String PROFILE_MANAGER = "profileManager";
     public static final String DEVICE_STATUS = "deviceStatus";

@@ -1,8 +1,12 @@
 package view;
 
+
 import javax.swing.*;
 import java.awt.*;
-
+/**
+ *
+ * @author thomas
+ */
 public class ControlPanel extends JPanel {
 
     private JButton btnKeys, btnKnobs, btnProfiles, btnDevice, btnAbout;

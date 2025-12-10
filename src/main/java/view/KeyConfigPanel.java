@@ -2,9 +2,14 @@ package view;
 
 import javax.swing.*;
 
-public class KeyConfigPanel extends JPanel {
+/**
+ *
+ * @author thomas
+ */
+public class KeyConfigPanel {
 
     public KeyConfigPanel() {
+
         add(new JLabel("Configuración de teclas"));
     }
 }

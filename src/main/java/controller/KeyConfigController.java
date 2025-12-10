@@ -4,10 +4,18 @@
  */
 package controller;
 
+import model.*;
+import view.*;
 /**
  *
  * @author thomas
  */
 public class KeyConfigController {
-    
+    private KeyConfigPanel view;
+    private MacroManager macroManager;
+
+    public KeyConfigController(KeyConfigPanel view) {
+        this.view = view;
+        this.macroManager = new MacroManager();
+    }
 }

@@ -4,10 +4,16 @@
  */
 package controller;
 
+import view.*;
+
 /**
  *
  * @author thomas
  */
 public class KnobConfigController {
-    
+    private KnobConfigPanel view;
+
+    public KnobConfigController(KnobConfigPanel view) {
+        this.view = view;
+    }
 }

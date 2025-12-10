@@ -9,5 +9,17 @@ package controller;
  * @author thomas
  */
 public class ProfileController {
-    
+     private ProfileManager manager;
+
+    public ProfileController() {
+        manager = new ProfileManager();
+    }
+
+    public void save(Profile p) {
+        manager.save(p);
+    }
+
+    public Profile load(String name) {
+        return manager.load(name);
+    }
 }

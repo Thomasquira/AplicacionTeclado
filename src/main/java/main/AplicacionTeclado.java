@@ -4,13 +4,28 @@
 
 package main;
 
+import controller.*;
+import view.*;
+
 /**
  *
  * @author thomas
  */
 public class AplicacionTeclado {
 
-    public static void main(String[] args) {
-        System.out.println("Hello World!");
+   public static void main(String[] args) {
+
+        MainView view = new MainView();
+
+        NavigationController nav = new NavigationController(
+                view,
+                new KeyConfigPanel(),
+                new KnobConfigPanel(),
+                new ProfileManagerView(),
+                new DeviceStatusView(),
+                new AboutView()
+        );
+
+        view.setVisible(true);
     }
 }
