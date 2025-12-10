@@ -1,13 +1,35 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
-/**
- *
- * @author DAM
- */
+import java.io.*;
+
 public class ProfileManager {
-    
+
+    private final String folder = "profiles/";
+
+    public ProfileManager() {
+        File dir = new File(folder);
+        if (!dir.exists()) dir.mkdirs();
+    }
+
+    public void save(Profile profile) {
+        try (ObjectOutputStream out = new ObjectOutputStream(
+                new FileOutputStream(folder + profile.getName() + ".dat"))) {
+
+            out.writeObject(profile);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public Profile load(String name) {
+        try (ObjectInputStream in = new ObjectInputStream(
+                new FileInputStream(folder + name + ".dat"))) {
+
+            return (Profile) in.readObject();
+
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

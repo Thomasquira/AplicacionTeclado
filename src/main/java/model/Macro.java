@@ -1,13 +1,21 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
-/**
- *
- * @author thomas
- */
-public class Macro {
-    
+import java.io.Serializable;
+import java.util.List;
+
+public class Macro implements Serializable {
+
+    private String name;
+    private List<String> actions;
+
+    public Macro(String name, List<String> actions) {
+        this.name = name;
+        this.actions = actions;
+    }
+
+    public String getName() { return name; }
+    public List<String> getActions() { return actions; }
+
+    public void setName(String name) { this.name = name; }
+    public void setActions(List<String> actions) { this.actions = actions; }
 }

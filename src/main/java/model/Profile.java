@@ -1,13 +1,21 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
-/**
- *
- * @author DAM
- */
-public class Profile {
-    
+import java.io.Serializable;
+import java.util.List;
+
+public class Profile implements Serializable {
+
+    private String name;
+    private List<KeyConfig> keys;
+    private List<KnobConfig> knobs;
+
+    public Profile(String name, List<KeyConfig> keys, List<KnobConfig> knobs) {
+        this.name = name;
+        this.keys = keys;
+        this.knobs = knobs;
+    }
+
+    public String getName() { return name; }
+    public List<KeyConfig> getKeys() { return keys; }
+    public List<KnobConfig> getKnobs() { return knobs; }
 }

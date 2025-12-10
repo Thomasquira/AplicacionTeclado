@@ -1,13 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
-/**
- *
- * @author DAM
- */
+import java.util.List;
+
 public class MacroManager {
-    
+
+    public Macro createMacro(String name, List<String> actions) {
+        return new Macro(name, actions);
+    }
+
+    public void updateMacro(Macro macro, String newName, List<String> newActions) {
+        macro.setName(newName);
+        macro.setActions(newActions);
+    }
 }

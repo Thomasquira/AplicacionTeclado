@@ -1,13 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
-/**
- *
- * @author DAM
- */
 public class DeviceConnection {
-    
+
+    private boolean connected;
+    private String port;
+
+    public DeviceConnection(String port, boolean connected) {
+        this.connected = connected;
+        this.port = port;
+    }
+
+    public boolean isConnected() { return connected; }
+    public String getPort() { return port; }
 }

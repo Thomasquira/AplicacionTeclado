@@ -1,13 +1,19 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
-/**
- *
- * @author DAM
- */
-public class KnobConfig {
-    
+import java.io.Serializable;
+
+public class KnobConfig implements Serializable {
+
+    private int knobId;
+    private String function;
+
+    public KnobConfig(int knobId, String function) {
+        this.knobId = knobId;
+        this.function = function;
+    }
+
+    public int getKnobId() { return knobId; }
+    public String getFunction() { return function; }
+
+    public void setFunction(String function) { this.function = function; }
 }

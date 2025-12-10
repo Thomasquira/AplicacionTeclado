@@ -1,13 +1,19 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package model;
 
-/**
- *
- * @author thomas
- */
-public class KeyConfig {
-    
+import java.io.Serializable;
+
+public class KeyConfig implements Serializable {
+
+    private int keyId;
+    private Macro macro;
+
+    public KeyConfig(int keyId, Macro macro) {
+        this.keyId = keyId;
+        this.macro = macro;
+    }
+
+    public int getKeyId() { return keyId; }
+    public Macro getMacro() { return macro; }
+
+    public void setMacro(Macro macro) { this.macro = macro; }
 }
