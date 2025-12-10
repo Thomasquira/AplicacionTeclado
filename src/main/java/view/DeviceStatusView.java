@@ -1,13 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package view;
 
-/**
- *
- * @author DAM
- */
-public class DeviceStatusView {
-    
+import javax.swing.*;
+
+public class DeviceStatusView extends JPanel {
+
+    public DeviceStatusView() {
+        add(new JLabel("Estado del dispositivo"));
+    }
 }

@@ -1,13 +1,45 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package view;
 
-/**
- *
- * @author thomas
- */
-public class MainView {
-    
+import javax.swing.*;
+import java.awt.*;
+
+public class MainView extends JFrame {
+
+    public static final String KEY_CONFIG = "keyConfig";
+    public static final String KNOB_CONFIG = "knobConfig";
+    public static final String PROFILE_MANAGER = "profileManager";
+    public static final String DEVICE_STATUS = "deviceStatus";
+    public static final String ABOUT = "about";
+
+    private ControlPanel controlPanel;
+    private JPanel contentPanel;
+    private CardLayout cardLayout;
+
+    public MainView() {
+
+        setTitle("Teclado de Macros");
+        setSize(900, 600);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        controlPanel = new ControlPanel();
+
+        cardLayout = new CardLayout();
+        contentPanel = new JPanel(cardLayout);
+
+        add(controlPanel, BorderLayout.WEST);
+        add(contentPanel, BorderLayout.CENTER);
+    }
+
+    public void addPanel(JPanel panel, String id) {
+        contentPanel.add(panel, id);
+    }
+
+    public void showPanel(String id) {
+        cardLayout.show(contentPanel, id);
+    }
+
+    public ControlPanel getControlPanel() {
+        return controlPanel;
+    }
 }

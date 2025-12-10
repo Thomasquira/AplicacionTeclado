@@ -1,13 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package view;
 
-/**
- *
- * @author DAM
- */
-public class ProfileManagerView {
-    
+import javax.swing.*;
+
+public class ProfileManagerView extends JPanel {
+
+    public ProfileManagerView() {
+        add(new JLabel("Gestión de perfiles"));
+    }
 }
