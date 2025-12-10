@@ -1,15 +1,16 @@
 package view;
 
+import java.awt.BorderLayout;
 import javax.swing.*;
 
 /**
  *
  * @author thomas
  */
-public class KeyConfigPanel {
+public class KeyConfigPanel extends JPanel {
 
-    public KeyConfigPanel() {
-
-        add(new JLabel("Configuración de teclas"));
+     public KeyConfigPanel() {
+        setLayout(new BorderLayout());
+        add(new JLabel("Configuración de teclas", SwingConstants.CENTER));
     }
 }

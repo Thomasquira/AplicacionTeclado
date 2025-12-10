@@ -4,6 +4,8 @@
  */
 package controller;
 
+import model.*;
+
 /**
  *
  * @author thomas
