@@ -11,10 +11,10 @@ public class ControlPanel extends JPanel {
 
         setLayout(new GridLayout(10, 1, 5, 5));
         setPreferredSize(new Dimension(170, 600));
-        setBackground(new Color(30, 30, 60)); // mismo azul oscuro de los otros paneles
+        setBackground(new Color(30, 30, 60));
 
-        btnKeys = createStyledButton("Configurar teclas");
-        btnKnobs = createStyledButton("Configurar potenciómetros");
+        btnKeys = createStyledButton("Teclas");
+        btnKnobs = createStyledButton("Potenciómetros");
         btnProfiles = createStyledButton("Perfiles");
 
         add(btnKeys);

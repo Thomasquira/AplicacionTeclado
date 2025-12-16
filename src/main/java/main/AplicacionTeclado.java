@@ -1,24 +1,26 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package main;
 
+import com.formdev.flatlaf.FlatDarkLaf;
 import controller.*;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import view.*;
 
-/**
- *
- * @author thomas
- */
 public class AplicacionTeclado {
 
-   public static void main(String[] args) {
+    public static void main(String[] args) {
+
         SwingUtilities.invokeLater(() -> {
+            try {
+                // 🔥 Activar Look & Feel moderno
+                UIManager.setLookAndFeel(new FlatDarkLaf());
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+
             MainView view = new MainView();
-            
-            NavigationController nav = new NavigationController(
+
+            new NavigationController(
                     view,
                     new KeyConfigPanel(),
                     new KnobConfigPanel(),
@@ -26,7 +28,7 @@ public class AplicacionTeclado {
                     new DeviceStatusView(),
                     new AboutView()
             );
-            
+
             view.setVisible(true);
         });
     }

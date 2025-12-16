@@ -19,5 +19,15 @@
         <!-- Tu clase principal -->
         <exec.mainClass>main.AplicacionTeclado</exec.mainClass>
     </properties>
+    <dependencies>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.7</version>
+        </dependency>
+    </dependencies>
+    
+    
+    
 
 </project>
