@@ -1,7 +1,7 @@
 package view;
 
-import javax.swing.*;
 import java.awt.*;
+import javax.swing.*;
 
 public class ControlPanel extends JPanel {
 
@@ -9,9 +9,9 @@ public class ControlPanel extends JPanel {
 
     public ControlPanel() {
 
-        setLayout(new GridLayout(10, 1, 5, 5));
-        setPreferredSize(new Dimension(170, 600));
-        setBackground(new Color(30, 30, 60));
+        setLayout(new GridLayout(10, 1, 10, 10));
+        setPreferredSize(new Dimension(190, 700));
+        setBackground(new Color(22, 25, 45));
 
         btnKeys = createStyledButton("Teclas");
         btnKnobs = createStyledButton("Potenciómetros");
@@ -22,28 +22,20 @@ public class ControlPanel extends JPanel {
         add(btnProfiles);
     }
 
-    // Método para crear botones con estilo uniforme
     private JButton createStyledButton(String text) {
         JButton btn = new JButton(text);
         btn.setFocusPainted(false);
-        btn.setFont(new Font("Arial", Font.BOLD, 14));
-        btn.setBackground(new Color(70, 70, 100)); 
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        btn.setBackground(new Color(55, 60, 110));
         btn.setForeground(Color.WHITE);
-        btn.setBorder(BorderFactory.createLineBorder(new Color(30, 30, 70), 2)); 
+        btn.setBorder(BorderFactory.createLineBorder(new Color(15, 18, 35), 2));
         btn.setOpaque(true);
         btn.setContentAreaFilled(true);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return btn;
     }
 
-    public JButton getBtnKeys() {
-        return btnKeys;
-    }
-
-    public JButton getBtnKnobs() {
-        return btnKnobs;
-    }
-
-    public JButton getBtnProfiles() {
-        return btnProfiles;
-    }
+    public JButton getBtnKeys() { return btnKeys; }
+    public JButton getBtnKnobs() { return btnKnobs; }
+    public JButton getBtnProfiles() { return btnProfiles; }
 }

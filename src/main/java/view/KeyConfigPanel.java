@@ -11,23 +11,21 @@ public class KeyConfigPanel extends JPanel {
 
     public KeyConfigPanel() {
         setLayout(null);
-        setBackground(new Color(30, 30, 60));
+        setBackground(new Color(22, 25, 45));
 
-        // Crear panel de configuración (ocupa la mitad inferior)
         configPanel = new JPanel();
-        configPanel.setBackground(new Color(50, 50, 90));
-        configPanel.setBorder(BorderFactory.createLineBorder(new Color(30,30,70)));
-        configPanel.setLayout(null); 
+        configPanel.setBackground(new Color(32, 36, 65));
+        configPanel.setBorder(
+                BorderFactory.createLineBorder(new Color(15, 18, 35), 2));
+        configPanel.setLayout(null);
         add(configPanel);
 
-        // Crear botones
         for (int i = 0; i < 6; i++) {
             macroButtons[i] = new MacroButtonView("Botón " + (i + 1));
             add(macroButtons[i]);
 
-            // Capturar el botón en una variable final para el lambda
             final MacroButtonView btn = macroButtons[i];
-            macroButtons[i].addActionListener(e -> selectButton(btn));
+            btn.addActionListener(e -> selectButton(btn));
         }
     }
 
@@ -46,28 +44,29 @@ public class KeyConfigPanel extends JPanel {
         int panelWidth = getWidth();
         int panelHeight = getHeight();
 
-        // Distribución de botones (3x2)
-        int buttonWidth = 120;
-        int buttonHeight = 120;
-        int spacing = 30;
+        // 👇 MÁS GRANDES PARA QUE EL GLOW ENTRE
+        int buttonWidth = 140;
+        int buttonHeight = 140;
+        int spacing = 1;
+
         int totalButtonWidth = buttonWidth * 3 + spacing * 2;
         int startX = (panelWidth - totalButtonWidth) / 2;
-        int startY = 20;
+        int startY = 30;
 
         for (int i = 0; i < 6; i++) {
             int col = i % 3;
             int row = i / 3;
+
             macroButtons[i].setBounds(
-                startX + col * (buttonWidth + spacing),
-                startY + row * (buttonHeight + spacing),
-                buttonWidth,
-                buttonHeight
+                    startX + col * (buttonWidth + spacing),
+                    startY + row * (buttonHeight + spacing),
+                    buttonWidth,
+                    buttonHeight
             );
         }
 
-        // Panel de configuración: mitad inferior del panel
         int panelY = panelHeight / 2;
-        int panelHeightConfig = panelHeight - panelY - 20; // margen inferior
+        int panelHeightConfig = panelHeight - panelY - 20;
         configPanel.setBounds(20, panelY, panelWidth - 40, panelHeightConfig);
     }
 

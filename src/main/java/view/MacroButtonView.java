@@ -1,37 +1,193 @@
 package view;
 
-import java.awt.*;
 import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.geom.*;
 
-/**
- * Botón de la vista para un macro.
- * Borde amarillo cuando está seleccionado.
- */
 public class MacroButtonView extends JButton {
 
     private boolean selected = false;
+    private boolean hover = false;
+
+    private float glowLevel = 0f;
+    private Timer glowTimer;
+
+    // =========================
+    // CONFIGURACIÓN
+    // =========================
+    private static final int GLOW_MARGIN = 8;
+
+    // Colores botón
+    private static final Color BODY_TOP = new Color(80, 88, 150);
+    private static final Color BODY_BOTTOM = new Color(48, 54, 100);
+    private static final Color BORDER = new Color(18, 20, 40);
+
+    // LED
+    private static final Color NEON = new Color(255, 210, 80);
 
     public MacroButtonView(String text) {
         super(text);
+
         setFocusPainted(false);
-        setContentAreaFilled(true);
-        setBackground(Color.GRAY);
+        setContentAreaFilled(false);
+        setBorderPainted(false);
+        setOpaque(false);
+
         setForeground(Color.WHITE);
-        setFont(new Font("Arial", Font.BOLD, 18));
-        setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 3));
+        setFont(new Font("Segoe UI Semibold", Font.PLAIN, 17));
+        setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        initHoverAnimation();
+    }
+
+    // -----------------------------
+    // HOVER + ANIMACIÓN
+    // -----------------------------
+    private void initHoverAnimation() {
+        glowTimer = new Timer(16, e -> animateGlow());
+
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                hover = true;
+                glowTimer.start();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                hover = false;
+                glowTimer.start();
+            }
+        });
+    }
+
+    private void animateGlow() {
+        float target = (hover || selected) ? 1f : 0f;
+        float speed = 0.07f;
+
+        if (glowLevel < target) {
+            glowLevel = Math.min(glowLevel + speed, target);
+        } else if (glowLevel > target) {
+            glowLevel = Math.max(glowLevel - speed, target);
+        }
+
+        repaint();
+
+        if (glowLevel == target) {
+            glowTimer.stop();
+        }
     }
 
     public void setSelected(boolean sel) {
         selected = sel;
-        if (selected) {
-            setBorder(BorderFactory.createLineBorder(Color.YELLOW, 4));
-        } else {
-            setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 3));
-        }
-        repaint();
+        glowTimer.start();
     }
 
-    public boolean isSelected() {
-        return selected;
+    // -----------------------------
+    // PINTADO
+    // -----------------------------
+    @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        int w = getWidth();
+        int h = getHeight();
+        int arc = 22;
+
+        // =========================
+        // FORMA DEL BOTÓN (CENTRADO)
+        // =========================
+        Shape keyShape = new RoundRectangle2D.Float(
+                GLOW_MARGIN,
+                GLOW_MARGIN,
+                w - GLOW_MARGIN * 2,
+                h - GLOW_MARGIN * 2,
+                arc, arc
+        );
+
+        // =========================
+        // 1️⃣ GLOW EXTERNO
+        // =========================
+        if (glowLevel > 0f) {
+            paintOuterGlow(g2, keyShape, w, h);
+        }
+
+        // =========================
+        // 2️⃣ CUERPO
+        // =========================
+        GradientPaint body = new GradientPaint(
+                0, GLOW_MARGIN, BODY_TOP,
+                0, h - GLOW_MARGIN, BODY_BOTTOM
+        );
+
+        g2.setPaint(body);
+        g2.fill(keyShape);
+
+        // =========================
+        // 3️⃣ BORDE
+        // =========================
+        g2.setColor(BORDER);
+        g2.setStroke(new BasicStroke(2));
+        g2.draw(keyShape);
+
+        // =========================
+        // 4️⃣ TEXTO
+        // =========================
+        FontMetrics fm = g2.getFontMetrics();
+        int textW = fm.stringWidth(getText());
+        int textH = fm.getAscent();
+
+        g2.setColor(Color.WHITE);
+        g2.drawString(
+                getText(),
+                (w - textW) / 2,
+                (h + textH) / 2 - 6
+        );
+
+        g2.dispose();
     }
+
+    // ---------------------------------------
+    // 🔥 GLOW REAL SIN CORTE
+    // ---------------------------------------
+    private void paintOuterGlow(Graphics2D g2, Shape keyShape, int w, int h) {
+
+    int glowRadius = 8;   // qué tanto sale hacia afuera
+    int steps = 10;        // suavidad del difuminado
+
+    g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,
+                        RenderingHints.VALUE_STROKE_PURE);
+
+    for (int i = steps; i >= 1; i--) {
+
+        float progress = i / (float) steps;
+
+        float alpha = progress * progress; // caída suave
+        alpha *= glowLevel;
+
+        g2.setComposite(AlphaComposite.getInstance(
+                AlphaComposite.SRC_OVER,
+                alpha * 0.25f
+        ));
+
+        float grow = glowRadius * progress;
+
+        Shape glowShape = new RoundRectangle2D.Float(
+                GLOW_MARGIN - grow,
+                GLOW_MARGIN - grow,
+                w - GLOW_MARGIN * 2 + grow * 2,
+                h - GLOW_MARGIN * 2 + grow * 2,
+                22 + grow,
+                22 + grow
+        );
+
+        g2.setColor(NEON);
+        g2.fill(glowShape);
+    }
+
+    g2.setComposite(AlphaComposite.SrcOver);
+}
+
 }

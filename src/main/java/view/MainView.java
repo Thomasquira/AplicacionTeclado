@@ -5,12 +5,8 @@ import java.awt.CardLayout;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-/**
- * Main window for the macro keyboard configuration
- * 
- * @author thomas
- */
 public class MainView extends JFrame {
+
     public static final String KEY_CONFIG = "keyConfig";
     public static final String KNOB_CONFIG = "knobConfig";
     public static final String PROFILE_MANAGER = "profileManager";
@@ -24,28 +20,19 @@ public class MainView extends JFrame {
     public MainView() {
         setTitle("Teclado de Macros");
         setSize(1000, 700);
-
-        // Evita que el usuario cambie el tamaño
         setResizable(false);
-
-        // Cierra la aplicación al cerrar la ventana
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-
-        // Layout principal
         setLayout(new BorderLayout());
 
-        // Panel de control (botones de navegación)
         controlPanel = new ControlPanel();
 
-        // Panel principal con CardLayout
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
+        contentPanel.setBackground(new java.awt.Color(22, 25, 45));
 
-        // Añadir paneles
         add(controlPanel, BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
 
-        // Centrar la ventana en la pantalla
         setLocationRelativeTo(null);
     }
 
