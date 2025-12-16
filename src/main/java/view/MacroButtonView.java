@@ -21,10 +21,12 @@ public class MacroButtonView extends JButton {
     // Colores botón
     private static final Color BODY_TOP = new Color(80, 88, 150);
     private static final Color BODY_BOTTOM = new Color(48, 54, 100);
-    private static final Color BORDER = new Color(18, 20, 40);
+    private static final Color BORDER_DEFAULT = new Color(50, 150, 255); // azul por defecto
+    private static final Color BORDER_SELECTED = new Color(25, 210, 80);  // verde al seleccionar
 
     // LED
-    private static final Color NEON = new Color(255, 210, 80);
+    private static final Color NEON_DEFAULT = BORDER_DEFAULT;   // glow azul por defecto
+    private static final Color NEON_SELECTED = BORDER_SELECTED; // glow verde al seleccionar
 
     public MacroButtonView(String text) {
         super(text);
@@ -79,6 +81,7 @@ public class MacroButtonView extends JButton {
         }
     }
 
+    @Override
     public void setSelected(boolean sel) {
         selected = sel;
         glowTimer.start();
@@ -128,7 +131,7 @@ public class MacroButtonView extends JButton {
         // =========================
         // 3️⃣ BORDE
         // =========================
-        g2.setColor(BORDER);
+        g2.setColor(selected ? BORDER_SELECTED : BORDER_DEFAULT);
         g2.setStroke(new BasicStroke(2));
         g2.draw(keyShape);
 
@@ -154,40 +157,41 @@ public class MacroButtonView extends JButton {
     // ---------------------------------------
     private void paintOuterGlow(Graphics2D g2, Shape keyShape, int w, int h) {
 
-    int glowRadius = 8;   // qué tanto sale hacia afuera
-    int steps = 10;        // suavidad del difuminado
+        int glowRadius = 8;   // qué tanto sale hacia afuera
+        int steps = 15;       // suavidad del difuminado
 
-    g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,
-                        RenderingHints.VALUE_STROKE_PURE);
+        Color glowColor = selected ? NEON_SELECTED : NEON_DEFAULT;
 
-    for (int i = steps; i >= 1; i--) {
+        g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,
+                RenderingHints.VALUE_STROKE_PURE);
 
-        float progress = i / (float) steps;
+        for (int i = steps; i >= 1; i--) {
 
-        float alpha = progress * progress; // caída suave
-        alpha *= glowLevel;
+            float progress = i / (float) steps;
 
-        g2.setComposite(AlphaComposite.getInstance(
-                AlphaComposite.SRC_OVER,
-                alpha * 0.25f
-        ));
+            float alpha = progress * progress; // caída suave
+            alpha *= glowLevel;
 
-        float grow = glowRadius * progress;
+            g2.setComposite(AlphaComposite.getInstance(
+                    AlphaComposite.SRC_OVER,
+                    alpha * 0.25f
+            ));
 
-        Shape glowShape = new RoundRectangle2D.Float(
-                GLOW_MARGIN - grow,
-                GLOW_MARGIN - grow,
-                w - GLOW_MARGIN * 2 + grow * 2,
-                h - GLOW_MARGIN * 2 + grow * 2,
-                22 + grow,
-                22 + grow
-        );
+            float grow = glowRadius * progress;
 
-        g2.setColor(NEON);
-        g2.fill(glowShape);
+            Shape glowShape = new RoundRectangle2D.Float(
+                    GLOW_MARGIN - grow,
+                    GLOW_MARGIN - grow,
+                    w - GLOW_MARGIN * 2 + grow * 2,
+                    h - GLOW_MARGIN * 2 + grow * 2,
+                    22 + grow,
+                    22 + grow
+            );
+
+            g2.setColor(glowColor);
+            g2.fill(glowShape);
+        }
+
+        g2.setComposite(AlphaComposite.SrcOver);
     }
-
-    g2.setComposite(AlphaComposite.SrcOver);
-}
-
 }
