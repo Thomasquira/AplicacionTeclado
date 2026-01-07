@@ -21,11 +21,11 @@ public class MacroButtonView extends JButton {
     // Colores botón
     private static final Color BODY_TOP = new Color(80, 88, 150);
     private static final Color BODY_BOTTOM = new Color(48, 54, 100);
-    private static final Color BORDER_DEFAULT = new Color(50, 150, 255); // azul por defecto
+    private static final Color BORDER_DEFAULT = new Color(50, 150, 255); // azul al hover
     private static final Color BORDER_SELECTED = new Color(25, 210, 80);  // verde al seleccionar
 
     // LED
-    private static final Color NEON_DEFAULT = BORDER_DEFAULT;   // glow azul por defecto
+    private static final Color NEON_DEFAULT = BORDER_DEFAULT;   // glow azul al hover
     private static final Color NEON_SELECTED = BORDER_SELECTED; // glow verde al seleccionar
 
     public MacroButtonView(String text) {
@@ -130,10 +130,12 @@ public class MacroButtonView extends JButton {
 
         // =========================
         // 3️⃣ BORDE
+        // Solo se pinta borde azul al hover o verde si está seleccionado
         // =========================
-        g2.setColor(selected ? BORDER_SELECTED : BORDER_DEFAULT);
-        g2.setStroke(new BasicStroke(2));
-        g2.draw(keyShape);
+        if (hover || selected) {
+            g2.setStroke(new BasicStroke(2));
+            g2.draw(keyShape);
+        }
 
         // =========================
         // 4️⃣ TEXTO
