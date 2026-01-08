@@ -23,7 +23,6 @@ public class AplicacionTeclado {
             new NavigationController(
                     view,
                     new KeyConfigPanel(),
-                    new KnobConfigPanel(),
                     new ProfileManagerView(),
                     new DeviceStatusView(),
                     new AboutView()

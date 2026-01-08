@@ -1,41 +1,71 @@
 package view;
 
-import java.awt.*;
 import javax.swing.*;
+import java.awt.*;
 
 public class ControlPanel extends JPanel {
 
-    private JButton btnKeys, btnKnobs, btnProfiles;
+    private ControlPanelButton btnKeys;
+    private ControlPanelButton btnProfiles;
 
     public ControlPanel() {
 
-        setLayout(new GridLayout(10, 1, 10, 10));
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setPreferredSize(new Dimension(190, 700));
         setBackground(new Color(22, 25, 45));
 
-        btnKeys = createStyledButton("Teclas");
-        btnKnobs = createStyledButton("Potenciómetros");
-        btnProfiles = createStyledButton("Perfiles");
+        btnKeys = new ControlPanelButton("Teclas");
+        btnProfiles = new ControlPanelButton("Perfiles");
 
+        // Estado inicial
+        btnKeys.setSelected(true);
+
+        // Listeners
+        btnKeys.addActionListener(e -> select(btnKeys));
+        btnProfiles.addActionListener(e -> select(btnProfiles));
+
+        configureButton(btnKeys);
+        configureButton(btnProfiles);
+
+        add(Box.createVerticalStrut(20));
         add(btnKeys);
-        add(btnKnobs);
+        add(Box.createVerticalStrut(8));
         add(btnProfiles);
+
+        add(Box.createVerticalGlue());
     }
 
-    private JButton createStyledButton(String text) {
-        JButton btn = new JButton(text);
-        btn.setFocusPainted(false);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        btn.setBackground(new Color(55, 60, 110));
-        btn.setForeground(Color.WHITE);
-        btn.setBorder(BorderFactory.createLineBorder(new Color(15, 18, 35), 2));
-        btn.setOpaque(true);
-        btn.setContentAreaFilled(true);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        return btn;
+    // =========================
+    // CONFIGURACIÓN DE ANCHO
+    // =========================
+    private void configureButton(ControlPanelButton btn) {
+        int height = 52;
+
+        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        btn.setMinimumSize(new Dimension(0, height));
+        btn.setPreferredSize(new Dimension(190, height));
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
     }
 
-    public JButton getBtnKeys() { return btnKeys; }
-    public JButton getBtnKnobs() { return btnKnobs; }
-    public JButton getBtnProfiles() { return btnProfiles; }
+    // =========================
+    // SELECCIÓN ÚNICA
+    // =========================
+    private void select(ControlPanelButton selectedBtn) {
+        btnKeys.setSelected(false);
+        btnProfiles.setSelected(false);
+
+        selectedBtn.setSelected(true);
+    }
+
+    // =========================
+    // GETTERS
+    // =========================
+    public JButton getBtnKeys() {
+        return btnKeys;
+    }
+
+    public JButton getBtnProfiles() {
+        return btnProfiles;
+    }
 }
