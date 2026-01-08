@@ -13,20 +13,15 @@ public class MacroButtonView extends JButton {
     private float glowLevel = 0f;
     private Timer glowTimer;
 
-    // =========================
-    // CONFIGURACIÓN
-    // =========================
     private static final int GLOW_MARGIN = 8;
 
-    // Colores botón
     private static final Color BODY_TOP = new Color(80, 88, 150);
     private static final Color BODY_BOTTOM = new Color(48, 54, 100);
-    private static final Color BORDER_DEFAULT = new Color(50, 150, 255); // azul al hover
-    private static final Color BORDER_SELECTED = new Color(25, 210, 80);  // verde al seleccionar
+    private static final Color BORDER_DEFAULT = new Color(50, 150, 255);
+    private static final Color BORDER_SELECTED = new Color(25, 210, 80);
 
-    // LED
-    private static final Color NEON_DEFAULT = BORDER_DEFAULT;   // glow azul al hover
-    private static final Color NEON_SELECTED = BORDER_SELECTED; // glow verde al seleccionar
+    private static final Color NEON_DEFAULT = BORDER_DEFAULT;
+    private static final Color NEON_SELECTED = BORDER_SELECTED;
 
     public MacroButtonView(String text) {
         super(text);
@@ -43,9 +38,6 @@ public class MacroButtonView extends JButton {
         initHoverAnimation();
     }
 
-    // -----------------------------
-    // HOVER + ANIMACIÓN
-    // -----------------------------
     private void initHoverAnimation() {
         glowTimer = new Timer(16, e -> animateGlow());
 
@@ -68,17 +60,12 @@ public class MacroButtonView extends JButton {
         float target = (hover || selected) ? 1f : 0f;
         float speed = 0.07f;
 
-        if (glowLevel < target) {
-            glowLevel = Math.min(glowLevel + speed, target);
-        } else if (glowLevel > target) {
-            glowLevel = Math.max(glowLevel - speed, target);
-        }
+        if (glowLevel < target) glowLevel = Math.min(glowLevel + speed, target);
+        else if (glowLevel > target) glowLevel = Math.max(glowLevel - speed, target);
 
         repaint();
 
-        if (glowLevel == target) {
-            glowTimer.stop();
-        }
+        if (glowLevel == target) glowTimer.stop();
     }
 
     @Override
@@ -87,9 +74,6 @@ public class MacroButtonView extends JButton {
         glowTimer.start();
     }
 
-    // -----------------------------
-    // PINTADO
-    // -----------------------------
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
@@ -99,9 +83,6 @@ public class MacroButtonView extends JButton {
         int h = getHeight();
         int arc = 22;
 
-        // =========================
-        // FORMA DEL BOTÓN (CENTRADO)
-        // =========================
         Shape keyShape = new RoundRectangle2D.Float(
                 GLOW_MARGIN,
                 GLOW_MARGIN,
@@ -110,77 +91,39 @@ public class MacroButtonView extends JButton {
                 arc, arc
         );
 
-        // =========================
-        // 1️⃣ GLOW EXTERNO
-        // =========================
-        if (glowLevel > 0f) {
-            paintOuterGlow(g2, keyShape, w, h);
-        }
+        if (glowLevel > 0f) paintOuterGlow(g2, keyShape, w, h);
 
-        // =========================
-        // 2️⃣ CUERPO
-        // =========================
-        GradientPaint body = new GradientPaint(
-                0, GLOW_MARGIN, BODY_TOP,
-                0, h - GLOW_MARGIN, BODY_BOTTOM
-        );
-
+        GradientPaint body = new GradientPaint(0, GLOW_MARGIN, BODY_TOP, 0, h - GLOW_MARGIN, BODY_BOTTOM);
         g2.setPaint(body);
         g2.fill(keyShape);
 
-        // =========================
-        // 3️⃣ BORDE
-        // Solo se pinta borde azul al hover o verde si está seleccionado
-        // =========================
         if (hover || selected) {
             g2.setStroke(new BasicStroke(2));
             g2.draw(keyShape);
         }
 
-        // =========================
-        // 4️⃣ TEXTO
-        // =========================
         FontMetrics fm = g2.getFontMetrics();
         int textW = fm.stringWidth(getText());
         int textH = fm.getAscent();
-
         g2.setColor(Color.WHITE);
-        g2.drawString(
-                getText(),
-                (w - textW) / 2,
-                (h + textH) / 2 - 6
-        );
+        g2.drawString(getText(), (w - textW) / 2, (h + textH) / 2 - 6);
 
         g2.dispose();
     }
 
-    // ---------------------------------------
-    // 🔥 GLOW REAL SIN CORTE
-    // ---------------------------------------
     private void paintOuterGlow(Graphics2D g2, Shape keyShape, int w, int h) {
-
-        int glowRadius = 8;   // qué tanto sale hacia afuera
-        int steps = 15;       // suavidad del difuminado
-
+        int glowRadius = 8;
+        int steps = 15;
         Color glowColor = selected ? NEON_SELECTED : NEON_DEFAULT;
 
-        g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,
-                RenderingHints.VALUE_STROKE_PURE);
+        g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 
         for (int i = steps; i >= 1; i--) {
-
             float progress = i / (float) steps;
-
-            float alpha = progress * progress; // caída suave
-            alpha *= glowLevel;
-
-            g2.setComposite(AlphaComposite.getInstance(
-                    AlphaComposite.SRC_OVER,
-                    alpha * 0.25f
-            ));
+            float alpha = progress * progress * glowLevel;
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha * 0.25f));
 
             float grow = glowRadius * progress;
-
             Shape glowShape = new RoundRectangle2D.Float(
                     GLOW_MARGIN - grow,
                     GLOW_MARGIN - grow,
