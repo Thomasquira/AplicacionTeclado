@@ -1,5 +1,6 @@
 package controller;
 
+import view.panels.KeyConfigPanel;
 import view.*;
 import model.*;
 
@@ -10,8 +11,7 @@ public class NavigationController {
             MainView view,
             KeyConfigPanel keyPanel,
             ProfileManagerView profilePanel,
-            DeviceStatusView devicePanel,
-            AboutView aboutPanel) {
+            DeviceStatusView devicePanel) {
 
         this.view = view;
 
@@ -19,7 +19,7 @@ public class NavigationController {
         view.addPanel(keyPanel, MainView.KEY_CONFIG);
         view.addPanel(profilePanel, MainView.PROFILE_MANAGER);
         view.addPanel(devicePanel, MainView.DEVICE_STATUS);
-        view.addPanel(aboutPanel, MainView.ABOUT);
+      
 
         initListeners();
     }

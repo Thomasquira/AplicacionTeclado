@@ -1,5 +1,6 @@
 package main;
 
+import view.panels.KeyConfigPanel;
 import com.formdev.flatlaf.FlatDarkLaf;
 import controller.*;
 import javax.swing.SwingUtilities;
@@ -24,8 +25,8 @@ public class AplicacionTeclado {
                     view,
                     new KeyConfigPanel(),
                     new ProfileManagerView(),
-                    new DeviceStatusView(),
-                    new AboutView()
+                    new DeviceStatusView()
+                 
             );
 
             view.setVisible(true);

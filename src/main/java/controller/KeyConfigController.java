@@ -4,6 +4,7 @@
  */
 package controller;
 
+import view.panels.KeyConfigPanel;
 import model.*;
 import view.*;
 /**

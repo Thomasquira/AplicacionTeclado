@@ -1,5 +1,6 @@
-package view;
+package view.panels;
 
+import view.buttons.ControlPanelButton;
 import javax.swing.*;
 import java.awt.*;
 

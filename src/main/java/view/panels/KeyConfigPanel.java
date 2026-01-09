@@ -1,5 +1,7 @@
-package view;
+package view.panels;
 
+import view.buttons.MacroButtonView;
+import view.buttons.KnobButtonView;
 import javax.swing.*;
 import java.awt.*;
 

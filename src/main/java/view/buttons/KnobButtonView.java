@@ -1,4 +1,4 @@
-package view;
+package view.buttons;
 
 import javax.swing.*;
 import java.awt.*;
@@ -7,40 +7,49 @@ import java.awt.geom.*;
 
 public class KnobButtonView extends JButton {
 
-    private boolean hover = false;
-    private boolean selected = false;
+    // =========================
+    // ESTADO
+    // =========================
+    private boolean hover;
+    private boolean selected;
 
-    private float glowLevel = 0f;
-    private Timer glowTimer;
+    private float glowLevel;
+    private final Timer glowTimer;
 
+    // =========================
+    // CONFIGURACIÓN VISUAL
+    // =========================
     private static final int GLOW_MARGIN = 8;
 
-    // Cuerpo
     private static final Color BODY_TOP = new Color(80, 88, 150);
     private static final Color BODY_BOTTOM = new Color(48, 54, 100);
 
-    // Glow
     private static final Color GLOW_HOVER = new Color(50, 150, 255);
     private static final Color GLOW_SELECTED = new Color(25, 210, 80);
 
+    private static final int GLOW_STEPS = 12;
+    private static final int GLOW_RADIUS = 8;
+    private static final float GLOW_INTENSITY = 0.2f;
+    private static final float GLOW_SPEED = 0.07f;
+
     public KnobButtonView() {
+
         setFocusPainted(false);
         setContentAreaFilled(false);
         setBorderPainted(false);
         setOpaque(false);
 
-        setCursor(new Cursor(Cursor.HAND_CURSOR));
+        setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         setPreferredSize(new Dimension(96, 96));
 
-        initHoverAnimation();
+        glowTimer = new Timer(16, e -> updateGlow());
+        initMouseBehavior();
     }
 
     // =========================
-    // HOVER + ANIMACIÓN
+    // INTERACCIÓN
     // =========================
-    private void initHoverAnimation() {
-        glowTimer = new Timer(16, e -> animateGlow());
-
+    private void initMouseBehavior() {
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
@@ -56,14 +65,27 @@ public class KnobButtonView extends JButton {
         });
     }
 
-    private void animateGlow() {
+    @Override
+    public void setSelected(boolean selected) {
+        this.selected = selected;
+        glowTimer.start();
+    }
+
+    public boolean isSelected() {
+        return selected;
+    }
+
+    // =========================
+    // ANIMACIÓN GLOW
+    // =========================
+    private void updateGlow() {
+
         float target = (hover || selected) ? 1f : 0f;
-        float speed = 0.07f;
 
         if (glowLevel < target) {
-            glowLevel = Math.min(glowLevel + speed, target);
+            glowLevel = Math.min(glowLevel + GLOW_SPEED, target);
         } else if (glowLevel > target) {
-            glowLevel = Math.max(glowLevel - speed, target);
+            glowLevel = Math.max(glowLevel - GLOW_SPEED, target);
         }
 
         repaint();
@@ -74,26 +96,14 @@ public class KnobButtonView extends JButton {
     }
 
     // =========================
-    // SELECCIÓN
-    // =========================
-    @Override
-    public void setSelected(boolean sel) {
-        selected = sel;
-        glowTimer.start();
-    }
-
-    public boolean isSelected() {
-        return selected;
-    }
-
-    // =========================
     // PINTADO
     // =========================
     @Override
     protected void paintComponent(Graphics g) {
 
         Graphics2D g2 = (Graphics2D) g.create();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON);
 
         int w = getWidth();
         int h = getHeight();
@@ -102,68 +112,73 @@ public class KnobButtonView extends JButton {
         int x = (w - size) / 2;
         int y = (h - size) / 2;
 
-        Shape knobShape = new Ellipse2D.Float(x, y, size, size);
+        Ellipse2D knob = new Ellipse2D.Float(x, y, size, size);
 
-        // 🔥 Glow
         if (glowLevel > 0f) {
             paintGlow(g2, x, y, size);
         }
 
-        // 🎨 Cuerpo
-        GradientPaint body = new GradientPaint(
+        paintBody(g2, knob, y, size);
+        paintBorder(g2, knob);
+        paintIndicator(g2, w, h, size);
+
+        g2.dispose();
+    }
+
+    // =========================
+    // SUB-PINTADOS
+    // =========================
+    private void paintBody(Graphics2D g2, Shape knob, int y, int size) {
+        g2.setPaint(new GradientPaint(
                 0, y, BODY_TOP,
                 0, y + size, BODY_BOTTOM
-        );
-        g2.setPaint(body);
-        g2.fill(knobShape);
+        ));
+        g2.fill(knob);
+    }
 
-        // 🟢 Borde
+    private void paintBorder(Graphics2D g2, Shape knob) {
         g2.setColor(new Color(20, 25, 45));
         g2.setStroke(new BasicStroke(2));
-        g2.draw(knobShape);
+        g2.draw(knob);
+    }
 
-        // ➖ Indicador
+    private void paintIndicator(Graphics2D g2, int w, int h, int size) {
         g2.setStroke(new BasicStroke(3));
         g2.setColor(Color.WHITE);
 
         int cx = w / 2;
         int cy = h / 2;
         int len = size / 2 - 10;
-        g2.drawLine(cx, cy, cx, cy - len);
 
-        g2.dispose();
+        g2.drawLine(cx, cy, cx, cy - len);
     }
 
     // =========================
-    // GLOW CIRCULAR REDUCIDO
+    // GLOW CIRCULAR
     // =========================
     private void paintGlow(Graphics2D g2, int x, int y, int size) {
 
-        int steps = 12;       // menos pasos para glow más compacto
-        int radius = 8;       // un poco más pequeño
         Color glowColor = selected ? GLOW_SELECTED : GLOW_HOVER;
 
-        for (int i = steps; i >= 1; i--) {
+        for (int i = GLOW_STEPS; i >= 1; i--) {
 
-            float progress = i / (float) steps;
+            float progress = i / (float) GLOW_STEPS;
             float alpha = progress * progress * glowLevel;
 
             g2.setComposite(AlphaComposite.getInstance(
                     AlphaComposite.SRC_OVER,
-                    alpha * 0.2f // ligeramente menos intenso
+                    alpha * GLOW_INTENSITY
             ));
 
-            float grow = radius * progress;
+            float grow = GLOW_RADIUS * progress;
 
-            Shape glow = new Ellipse2D.Float(
+            g2.setColor(glowColor);
+            g2.fill(new Ellipse2D.Float(
                     x - grow,
                     y - grow,
                     size + grow * 2,
                     size + grow * 2
-            );
-
-            g2.setColor(glowColor);
-            g2.fill(glow);
+            ));
         }
 
         g2.setComposite(AlphaComposite.SrcOver);
