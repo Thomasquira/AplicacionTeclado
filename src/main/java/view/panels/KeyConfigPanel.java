@@ -10,7 +10,7 @@ public class KeyConfigPanel extends JPanel {
 
     private MacroButtonView[] macroButtons = new MacroButtonView[6];
     private KnobButtonView knobTop, knobBottom;
-    private OptionsPanel optionsPanel; // reemplazamos configPanel
+    private OptionsPanel optionsPanel;
     private JComponent selectedElement;
 
     private JRadioButton[] knobOptions;
@@ -84,7 +84,9 @@ public class KeyConfigPanel extends JPanel {
 
         optionsGroup = new ButtonGroup();
 
-        appList = new JComboBox<>(new String[]{"Instagram", "Discord", "Cámara", "Spotify", "Calculadora"});
+        appList = new JComboBox<>(new String[]{
+                "Instagram", "Discord", "Cámara", "Spotify", "Calculadora"
+        });
         appList.setBackground(new Color(32, 36, 65));
         appList.setForeground(Color.WHITE);
 
@@ -107,6 +109,8 @@ public class KeyConfigPanel extends JPanel {
         initKeyPanels();
     }
 
+    /* ================= TOGGLE BAR ================= */
+
     private void initToggleBar() {
         toggleBar = new JPanel(null) {
             @Override
@@ -114,10 +118,14 @@ public class KeyConfigPanel extends JPanel {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g;
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(60, 65, 90));
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 30, 30);
+
+                int arc = 20;
+                g2.setColor(new Color(60, 65, 90)); // track
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
             }
         };
+
+        toggleBar.setOpaque(false);
 
         appLabel = new JLabel("Aplicación", SwingConstants.CENTER);
         urlLabel = new JLabel("URL", SwingConstants.CENTER);
@@ -126,17 +134,25 @@ public class KeyConfigPanel extends JPanel {
         urlLabel.setForeground(Color.WHITE);
 
         appLabel.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent e) { selectApp(); }
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                selectApp();
+            }
         });
+
         urlLabel.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent e) { selectUrl(); }
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                selectUrl();
+            }
         });
 
         toggleIndicator = new SlideToggleBar();
+
         toggleBar.add(toggleIndicator);
         toggleBar.add(appLabel);
         toggleBar.add(urlLabel);
     }
+
+    /* ================= KEY PANELS ================= */
 
     private void initKeyPanels() {
         appPanel = new JPanel(null);
@@ -153,6 +169,8 @@ public class KeyConfigPanel extends JPanel {
         urlPanel.add(addUrlButton);
         urlPanel.add(urlList);
     }
+
+    /* ================= TOGGLE ACTIONS ================= */
 
     private void selectApp() {
         if (!appSelected) {
@@ -182,6 +200,8 @@ public class KeyConfigPanel extends JPanel {
         optionsPanel.revalidate();
     }
 
+    /* ================= SELECTION LOGIC ================= */
+
     private void selectElement(JComponent element) {
         if (selectedElement != null && selectedElement != element) {
             if (selectedElement instanceof MacroButtonView mb) mb.setSelected(false);
@@ -191,10 +211,12 @@ public class KeyConfigPanel extends JPanel {
         if (element instanceof MacroButtonView mb) {
             mb.setSelected(true);
             appSelected = true;
-            toggleIndicator.setLocation(0, 0);
+            toggleIndicator.setSelected(true);
         }
 
-        if (element instanceof KnobButtonView kb) kb.setSelected(true);
+        if (element instanceof KnobButtonView kb) {
+            kb.setSelected(true);
+        }
 
         selectedElement = element;
         showOptionsForElement(element);
@@ -205,15 +227,19 @@ public class KeyConfigPanel extends JPanel {
         optionsGroup = new ButtonGroup();
 
         if (element instanceof MacroButtonView) {
+
             toggleBar.setBounds(20, 20, 370, 35);
-            toggleIndicator.setBounds(appSelected ? 0 : 185, 0, 185, 35);
 
             appLabel.setBounds(0, 0, 185, 35);
             urlLabel.setBounds(185, 0, 185, 35);
 
+            toggleIndicator.setSelected(appSelected);
+
             optionsPanel.add(toggleBar);
             showKeyContent();
+
         } else if (element instanceof KnobButtonView) {
+
             int y = 20;
             for (JRadioButton rb : knobOptions) {
                 rb.setBounds(20, y, 250, 30);
@@ -226,6 +252,8 @@ public class KeyConfigPanel extends JPanel {
         optionsPanel.repaint();
         optionsPanel.revalidate();
     }
+
+    /* ================= LAYOUT ================= */
 
     @Override
     public void doLayout() {
@@ -251,6 +279,7 @@ public class KeyConfigPanel extends JPanel {
         for (int i = 0; i < 6; i++) {
             int col = i % 2;
             int row = i / 2;
+
             macroButtons[i].setBounds(
                     col == 0 ? col1X : col2X,
                     keysStartY + row * (keyHeight + spacing),

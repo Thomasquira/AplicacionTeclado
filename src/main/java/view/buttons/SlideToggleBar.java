@@ -4,18 +4,26 @@ import javax.swing.*;
 import java.awt.*;
 
 public class SlideToggleBar extends JPanel {
+
     private int targetX;
     private Timer timer;
     private boolean appSelected = true;
 
     public SlideToggleBar() {
-        setOpaque(false); // Para dibujar bordes y sombra personalizados
-        setBounds(0, 0, 185, 35);
+        setOpaque(false);
+        setBounds(0, 0, 185, 35); // mismo alto que el toggleBar
+    }
+
+    public void setSelected(boolean appSelected) {
+        this.appSelected = appSelected;
+        int w = getParent().getWidth() / 2;
+        setLocation(appSelected ? 0 : w, 0);
+        repaint();
     }
 
     public void slide(boolean appSelected) {
         this.appSelected = appSelected;
-        int w = getParent().getWidth() / 2; // Ancho de cada sección
+        int w = getParent().getWidth() / 2;
         targetX = appSelected ? 0 : w;
 
         if (timer != null && timer.isRunning()) timer.stop();
@@ -40,33 +48,31 @@ public class SlideToggleBar extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-        int width = getWidth();
-        int height = getHeight();
         int arc = 20;
 
-        // Fondo con sombra (profundidad)
-        g2.setColor(new Color(0, 0, 0, 50)); // sombra semitransparente
-        g2.fillRoundRect(2, 2, width - 4, height - 4, arc, arc);
+        // sombra
+        g2.setColor(new Color(0, 0, 0, 60));
+        g2.fillRoundRect(0, 2, getWidth(), getHeight(), arc, arc);
 
-        // Gradiente para darle volumen
+        // cuerpo
         GradientPaint gradient = new GradientPaint(
                 0, 0, new Color(25, 210, 80).brighter(),
-                0, height, new Color(25, 210, 80).darker()
+                0, getHeight(), new Color(25, 210, 80).darker()
         );
         g2.setPaint(gradient);
-        g2.fillRoundRect(0, 0, width - 4, height - 4, arc, arc);
+        g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
 
-        // Contorno blanco sutil
-        g2.setColor(new Color(255, 255, 255, 100));
-        g2.drawRoundRect(0, 0, width - 5, height - 5, arc, arc);
-
-        // Texto centrado
+        // texto
         g2.setColor(Color.WHITE);
         String text = appSelected ? "Aplicación" : "URL";
         FontMetrics fm = g2.getFontMetrics();
         int textWidth = fm.stringWidth(text);
-        int textHeight = fm.getAscent();
-        g2.drawString(text, (width - textWidth) / 2, (height + textHeight / 2) / 2);
+        int textAscent = fm.getAscent();
+        g2.drawString(
+                text,
+                (getWidth() - textWidth) / 2,
+                (getHeight() + textAscent) / 2 - 1
+        );
 
         g2.dispose();
     }
