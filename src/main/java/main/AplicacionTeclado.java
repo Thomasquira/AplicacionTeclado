@@ -13,7 +13,6 @@ public class AplicacionTeclado {
 
         SwingUtilities.invokeLater(() -> {
             try {
-                // 🔥 Activar Look & Feel moderno
                 UIManager.setLookAndFeel(new FlatDarkLaf());
             } catch (Exception ex) {
                 ex.printStackTrace();
