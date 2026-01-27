@@ -2,8 +2,9 @@ package view.buttons;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
-import java.awt.geom.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.geom.RoundRectangle2D;
 
 public class MacroButtonView extends JButton {
 
@@ -14,13 +15,15 @@ public class MacroButtonView extends JButton {
     private boolean selected;
 
     private float glowLevel;
-    private final Timer glowTimer;
+    private float lift; // efecto flotación
+
+    private final Timer animTimer;
 
     // =========================
     // CONFIGURACIÓN VISUAL
     // =========================
-    private static final int GLOW_MARGIN = 8;
-    private static final int ARC_RADIUS = 22;
+    private static final int GLOW_MARGIN = 10;
+    private static final int ARC_RADIUS = 26;
 
     private static final Color BODY_TOP = new Color(80, 88, 150);
     private static final Color BODY_BOTTOM = new Color(48, 54, 100);
@@ -28,10 +31,12 @@ public class MacroButtonView extends JButton {
     private static final Color GLOW_HOVER = new Color(50, 150, 255);
     private static final Color GLOW_SELECTED = new Color(25, 210, 80);
 
-    private static final int GLOW_STEPS = 15;
-    private static final int GLOW_RADIUS = 8;
-    private static final float GLOW_INTENSITY = 0.25f;
-    private static final float GLOW_SPEED = 0.07f;
+    private static final int GLOW_STEPS = 14;
+    private static final int GLOW_RADIUS = 10;
+    private static final float GLOW_INTENSITY = 0.28f;
+
+    private static final float ANIM_SPEED = 0.12f;
+    private boolean showDescription = true;
 
     public MacroButtonView(String text) {
         super(text);
@@ -45,7 +50,7 @@ public class MacroButtonView extends JButton {
         setFont(new Font("Segoe UI Semibold", Font.PLAIN, 17));
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        glowTimer = new Timer(16, e -> updateGlow());
+        animTimer = new Timer(16, e -> updateAnimation());
         initMouseBehavior();
     }
 
@@ -57,13 +62,13 @@ public class MacroButtonView extends JButton {
             @Override
             public void mouseEntered(MouseEvent e) {
                 hover = true;
-                glowTimer.start();
+                animTimer.start();
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
                 hover = false;
-                glowTimer.start();
+                animTimer.start();
             }
         });
     }
@@ -71,26 +76,25 @@ public class MacroButtonView extends JButton {
     @Override
     public void setSelected(boolean selected) {
         this.selected = selected;
-        glowTimer.start();
+        animTimer.start();
     }
 
     // =========================
-    // ANIMACIÓN GLOW
+    // ANIMACIÓN GENERAL
     // =========================
-    private void updateGlow() {
+    private void updateAnimation() {
 
-        float target = (hover || selected) ? 1f : 0f;
+        float glowTarget = (hover || selected) ? 1f : 0f;
+        glowLevel += (glowTarget - glowLevel) * ANIM_SPEED;
 
-        if (glowLevel < target) {
-            glowLevel = Math.min(glowLevel + GLOW_SPEED, target);
-        } else if (glowLevel > target) {
-            glowLevel = Math.max(glowLevel - GLOW_SPEED, target);
-        }
+        float liftTarget = hover ? 1f : 0f;
+        lift += (liftTarget - lift) * ANIM_SPEED;
 
         repaint();
 
-        if (glowLevel == target) {
-            glowTimer.stop();
+        if (Math.abs(glowLevel - glowTarget) < 0.01f
+                && Math.abs(lift - liftTarget) < 0.01f) {
+            animTimer.stop();
         }
     }
 
@@ -107,9 +111,11 @@ public class MacroButtonView extends JButton {
         int w = getWidth();
         int h = getHeight();
 
-        Shape keyShape = new RoundRectangle2D.Float(
+        int liftPx = (int) (-6 * lift);
+
+        Shape cardShape = new RoundRectangle2D.Float(
                 GLOW_MARGIN,
-                GLOW_MARGIN,
+                GLOW_MARGIN + liftPx,
                 w - GLOW_MARGIN * 2,
                 h - GLOW_MARGIN * 2,
                 ARC_RADIUS,
@@ -120,8 +126,8 @@ public class MacroButtonView extends JButton {
             paintGlow(g2, w, h);
         }
 
-        paintBody(g2, keyShape, h);
-        paintText(g2, w, h);
+        paintBody(g2, cardShape, h + liftPx);
+        paintContent(g2, w, h, liftPx);
 
         g2.dispose();
     }
@@ -129,37 +135,40 @@ public class MacroButtonView extends JButton {
     // =========================
     // SUB-PINTADOS
     // =========================
-    private void paintBody(Graphics2D g2, Shape keyShape, int h) {
-
+    private void paintBody(Graphics2D g2, Shape shape, int h) {
         g2.setPaint(new GradientPaint(
                 0, GLOW_MARGIN, BODY_TOP,
                 0, h - GLOW_MARGIN, BODY_BOTTOM
         ));
-        g2.fill(keyShape);
+        g2.fill(shape);
     }
 
-    private void paintText(Graphics2D g2, int w, int h) {
-        FontMetrics fm = g2.getFontMetrics();
-        int textW = fm.stringWidth(getText());
-        int textH = fm.getAscent();
+    private void paintContent(Graphics2D g2, int w, int h, int liftPx) {
 
+        int paddingX = GLOW_MARGIN + 14;
+        int y = GLOW_MARGIN + 30 + liftPx;
+
+        // Título
+        g2.setFont(new Font("Segoe UI Semibold", Font.PLAIN, 17));
         g2.setColor(Color.WHITE);
-        g2.drawString(
-                getText(),
-                (w - textW) / 2,
-                (h + textH) / 2 - 6
-        );
+        g2.drawString(getText(), paddingX, y);
+
+        if (!showDescription) {
+            return;
+        }
+
+        // Preview acción
+        g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        g2.setColor(new Color(200, 205, 230));
+        g2.drawString("Ctrl + Shift + S", paddingX, y + 22);
     }
 
     // =========================
-    // GLOW EXTERNO (ÚNICO CONTORNO)
+    // GLOW EXTERNO
     // =========================
     private void paintGlow(Graphics2D g2, int w, int h) {
 
         Color glowColor = selected ? GLOW_SELECTED : GLOW_HOVER;
-
-        g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,
-                RenderingHints.VALUE_STROKE_PURE);
 
         for (int i = GLOW_STEPS; i >= 1; i--) {
 
@@ -185,5 +194,9 @@ public class MacroButtonView extends JButton {
         }
 
         g2.setComposite(AlphaComposite.SrcOver);
+    }
+
+    public void setShowDescription(boolean show) {
+        this.showDescription = show;
     }
 }

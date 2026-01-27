@@ -11,17 +11,21 @@ import model.*;
  * @author thomas
  */
 public class DeviceController {
-    private DeviceManager manager;
+   private final DeviceService deviceService;
 
-    public DeviceController() {
-        manager = new DeviceManager();
+    public DeviceController(DeviceService deviceService) {
+        this.deviceService = deviceService;
     }
 
-    public DeviceConnection connect() {
-        return manager.connect();
+    public boolean connect() {
+        return deviceService.connect();
     }
 
-    public void send(Profile p) {
-        manager.sendProfile(p);
+    public void sendProfile(Profile profile) {
+        deviceService.sendProfile(profile);
+    }
+
+    public boolean isConnected() {
+        return deviceService.isConnected();
     }
 }

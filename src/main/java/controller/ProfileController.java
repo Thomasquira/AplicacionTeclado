@@ -11,17 +11,17 @@ import model.*;
  * @author thomas
  */
 public class ProfileController {
-     private ProfileManager manager;
+   private final ProfileRepository repository;
 
-    public ProfileController() {
-        manager = new ProfileManager();
+    public ProfileController(ProfileRepository repository) {
+        this.repository = repository;
     }
 
-    public void save(Profile p) {
-        manager.save(p);
+    public void save(Profile profile) {
+        repository.save(profile);
     }
 
     public Profile load(String name) {
-        return manager.load(name);
+        return repository.load(name);
     }
 }

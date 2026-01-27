@@ -5,17 +5,25 @@ import java.util.List;
 
 public class Profile implements Serializable {
 
-    private String name;
-    private List<KeyConfig> keys;
-    private List<KnobConfig> knobs;
+    private final String name;
+    private final List<Key> keys;
+    private final List<Knob> knobs;
 
-    public Profile(String name, List<KeyConfig> keys, List<KnobConfig> knobs) {
+    public Profile(String name, List<Key> keys, List<Knob> knobs) {
         this.name = name;
         this.keys = keys;
         this.knobs = knobs;
     }
 
-    public String getName() { return name; }
-    public List<KeyConfig> getKeys() { return keys; }
-    public List<KnobConfig> getKnobs() { return knobs; }
+    public String getName() {
+        return name;
+    }
+
+    public List<Key> getKeys() {
+        return keys;
+    }
+
+    public List<Knob> getKnobs() {
+        return knobs;
+    }
 }
