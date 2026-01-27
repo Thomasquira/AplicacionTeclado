@@ -1,27 +1,21 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package controller;
 
-import model.*;
+import model.profile.Profile;
+import model.profile.ProfileRepository;
 
-/**
- *
- * @author thomas
- */
 public class ProfileController {
-     private ProfileManager manager;
 
-    public ProfileController() {
-        manager = new ProfileManager();
+    private final ProfileRepository repository;
+
+    public ProfileController(ProfileRepository repository) {
+        this.repository = repository;
     }
 
-    public void save(Profile p) {
-        manager.save(p);
+    public void save(Profile profile) {
+        repository.save(profile);
     }
 
     public Profile load(String name) {
-        return manager.load(name);
+        return repository.load(name);
     }
 }

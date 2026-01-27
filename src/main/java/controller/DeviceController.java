@@ -1,27 +1,25 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package controller;
 
-import model.*;
+import model.device.DeviceService;
+import model.profile.Profile;
 
-/**
- *
- * @author thomas
- */
 public class DeviceController {
-    private DeviceManager manager;
 
-    public DeviceController() {
-        manager = new DeviceManager();
+    private final DeviceService deviceService;
+
+    public DeviceController(DeviceService deviceService) {
+        this.deviceService = deviceService;
     }
 
-    public DeviceConnection connect() {
-        return manager.connect();
+    public boolean connect() {
+        return deviceService.connect();
     }
 
-    public void send(Profile p) {
-        manager.sendProfile(p);
+    public void sendProfile(Profile profile) {
+        deviceService.sendProfile(profile);
+    }
+
+    public boolean isConnected() {
+        return deviceService.isConnected();
     }
 }

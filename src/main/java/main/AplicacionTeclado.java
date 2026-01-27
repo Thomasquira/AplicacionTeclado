@@ -1,34 +1,58 @@
 package main;
 
-import view.panels.KeyConfigPanel;
 import com.formdev.flatlaf.FlatDarkLaf;
 import controller.*;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+import model.device.*;
+import model.hardware.*;
+import model.profile.*;
 import view.*;
+import view.panels.KeyConfigPanel;
+
+import javax.swing.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AplicacionTeclado {
 
     public static void main(String[] args) {
-
+        
+        FlatDarkLaf.setup();
+        
         SwingUtilities.invokeLater(() -> {
-            try {
-                // 🔥 Activar Look & Feel moderno
-                UIManager.setLookAndFeel(new FlatDarkLaf());
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
 
-            MainView view = new MainView();
+            // ===== MODELO =====
+            List<Key> keys = new ArrayList<>();
+            for (int i = 0; i < 6; i++) keys.add(new Key(i));
 
-            new NavigationController(
-                    view,
-                    new KeyConfigPanel(),
-                    new ProfileManagerView(),
-                    new DeviceStatusView()
-                 
+            List<Knob> knobs = List.of(
+                    new Knob(0, Knob.Function.VOLUME),
+                    new Knob(1, Knob.Function.BRIGHTNESS)
             );
 
+            Profile profile = new Profile("Default", keys, knobs);
+
+            // ===== SERVICIOS =====
+            DeviceService deviceService = new MockDeviceService();
+
+            // ===== CONTROLADORES =====
+            DeviceController deviceController =
+                    new DeviceController(deviceService);
+
+            KeyConfigController keyConfigController =
+                    new KeyConfigController(keys, knobs);
+
+            // ===== VISTA =====
+            MainView view = new MainView();
+            KeyConfigPanel keyPanel = new KeyConfigPanel();
+            keyPanel.setListener(keyConfigController);
+
+            view.addPanel(keyPanel, MainView.KEY_CONFIG);
+            view.addPanel(new ProfileManagerView(), MainView.PROFILE_MANAGER);
+            view.addPanel(new DeviceStatusView(), MainView.DEVICE_STATUS);
+
+            new NavigationController(view);
+
+            deviceController.connect();
             view.setVisible(true);
         });
     }

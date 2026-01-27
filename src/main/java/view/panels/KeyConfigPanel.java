@@ -1,5 +1,6 @@
 package view.panels;
 
+import model.hardware.Knob;
 import view.buttons.MacroButtonView;
 import view.buttons.KnobButtonView;
 
@@ -8,7 +9,7 @@ import java.awt.*;
 
 public class KeyConfigPanel extends JPanel {
 
-    private MacroButtonView[] macroButtons = new MacroButtonView[6];
+    private final MacroButtonView[] macroButtons = new MacroButtonView[6];
     private KnobButtonView knobTop, knobBottom;
     private OptionsPanel optionsPanel;
     private JComponent selectedElement;
@@ -31,6 +32,10 @@ public class KeyConfigPanel extends JPanel {
 
     private boolean appSelected = true;
 
+    // ===== MVC =====
+    private KeyConfigListener listener;
+    private int selectedMacroIndex = -1;
+
     public KeyConfigPanel() {
         setLayout(null);
         setBackground(new Color(22, 25, 45));
@@ -40,7 +45,12 @@ public class KeyConfigPanel extends JPanel {
         initKnobs();
         setupOptions();
 
-        showOptionsForElement(selectedElement);
+        // Selección inicial correcta
+        selectElement(knobTop);
+    }
+
+    public void setListener(KeyConfigListener listener) {
+        this.listener = listener;
     }
 
     private void initOptionsPanel() {
@@ -50,9 +60,19 @@ public class KeyConfigPanel extends JPanel {
 
     private void initMacroButtons() {
         for (int i = 0; i < 6; i++) {
-            macroButtons[i] = new MacroButtonView("Botón " + (i + 1));
-            final MacroButtonView btn = macroButtons[i];
-            btn.addActionListener(e -> selectElement(btn));
+            final int index = i;
+            MacroButtonView btn = new MacroButtonView("Botón " + (i + 1));
+            macroButtons[i] = btn;
+
+            btn.addActionListener(e -> {
+                selectedMacroIndex = index;
+                selectElement(btn);
+
+                if (listener != null) {
+                    listener.onMacroSelected(index);
+                }
+            });
+
             add(btn);
         }
     }
@@ -60,9 +80,6 @@ public class KeyConfigPanel extends JPanel {
     private void initKnobs() {
         knobTop = new KnobButtonView();
         knobBottom = new KnobButtonView();
-
-        knobTop.setSelected(true);
-        selectedElement = knobTop;
 
         knobTop.addActionListener(e -> selectElement(knobTop));
         knobBottom.addActionListener(e -> selectElement(knobBottom));
@@ -72,6 +89,7 @@ public class KeyConfigPanel extends JPanel {
     }
 
     private void setupOptions() {
+
         knobOptions = new JRadioButton[]{
                 new JRadioButton("Volumen"),
                 new JRadioButton("Brillo de pantalla")
@@ -90,6 +108,15 @@ public class KeyConfigPanel extends JPanel {
         appList.setBackground(new Color(32, 36, 65));
         appList.setForeground(Color.WHITE);
 
+        appList.addActionListener(e -> {
+            if (listener != null && selectedMacroIndex != -1) {
+                listener.onAssignAppToKey(
+                        selectedMacroIndex,
+                        (String) appList.getSelectedItem()
+                );
+            }
+        });
+
         urlList = new JComboBox<>();
         urlList.setBackground(new Color(32, 36, 65));
         urlList.setForeground(Color.WHITE);
@@ -102,6 +129,10 @@ public class KeyConfigPanel extends JPanel {
             if (!url.isEmpty()) {
                 urlList.addItem(url);
                 urlField.setText("");
+
+                if (listener != null && selectedMacroIndex != -1) {
+                    listener.onAssignUrlToKey(selectedMacroIndex, url);
+                }
             }
         });
 
@@ -112,19 +143,17 @@ public class KeyConfigPanel extends JPanel {
     /* ================= TOGGLE BAR ================= */
 
     private void initToggleBar() {
+
         toggleBar = new JPanel(null) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g;
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                int arc = 20;
-                g2.setColor(new Color(60, 65, 90)); // track
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+                g2.setColor(new Color(60, 65, 90));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
             }
         };
-
         toggleBar.setOpaque(false);
 
         appLabel = new JLabel("Aplicación", SwingConstants.CENTER);
@@ -152,8 +181,6 @@ public class KeyConfigPanel extends JPanel {
         toggleBar.add(urlLabel);
     }
 
-    /* ================= KEY PANELS ================= */
-
     private void initKeyPanels() {
         appPanel = new JPanel(null);
         appPanel.setBackground(new Color(32, 36, 65));
@@ -165,6 +192,7 @@ public class KeyConfigPanel extends JPanel {
         urlField.setBounds(20, 10, 200, 30);
         addUrlButton.setBounds(230, 10, 120, 30);
         urlList.setBounds(20, 50, 330, 30);
+
         urlPanel.add(urlField);
         urlPanel.add(addUrlButton);
         urlPanel.add(urlList);
@@ -196,13 +224,14 @@ public class KeyConfigPanel extends JPanel {
         panel.setBounds(20, 70, 370, appSelected ? 50 : 90);
         optionsPanel.add(panel);
 
-        optionsPanel.repaint();
         optionsPanel.revalidate();
+        optionsPanel.repaint();
     }
 
-    /* ================= SELECTION LOGIC ================= */
+    /* ================= SELECTION ================= */
 
     private void selectElement(JComponent element) {
+
         if (selectedElement != null && selectedElement != element) {
             if (selectedElement instanceof MacroButtonView mb) mb.setSelected(false);
             if (selectedElement instanceof KnobButtonView kb) kb.setSelected(false);
@@ -223,6 +252,7 @@ public class KeyConfigPanel extends JPanel {
     }
 
     private void showOptionsForElement(JComponent element) {
+
         optionsPanel.removeAll();
         optionsGroup = new ButtonGroup();
 
@@ -240,24 +270,37 @@ public class KeyConfigPanel extends JPanel {
 
         } else if (element instanceof KnobButtonView) {
 
+            int knobIndex = (element == knobTop) ? 0 : 1;
             int y = 20;
+
             for (JRadioButton rb : knobOptions) {
                 rb.setBounds(20, y, 250, 30);
                 optionsGroup.add(rb);
                 optionsPanel.add(rb);
+
+                rb.addActionListener(e -> {
+                    if (listener != null) {
+                        Knob.Function function =
+                                rb.getText().contains("Volumen")
+                                        ? Knob.Function.VOLUME
+                                        : Knob.Function.BRIGHTNESS;
+
+                        listener.onKnobFunctionChanged(knobIndex, function);
+                    }
+                });
+
                 y += 40;
             }
         }
 
-        optionsPanel.repaint();
         optionsPanel.revalidate();
+        optionsPanel.repaint();
     }
 
     /* ================= LAYOUT ================= */
 
     @Override
     public void doLayout() {
-        super.doLayout();
 
         int spacing = 10;
         int startX = 20;
@@ -288,8 +331,7 @@ public class KeyConfigPanel extends JPanel {
             );
         }
 
-        int leftAreaWidth = startX + 2 * keyWidth + spacing;
-        int optionsX = leftAreaWidth + spacing;
+        int optionsX = startX + 2 * keyWidth + spacing * 2;
 
         optionsPanel.setBounds(
                 optionsX,
