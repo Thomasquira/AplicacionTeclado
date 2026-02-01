@@ -12,7 +12,7 @@ import model.profile.Profile;
 import view.DeviceStatusView;
 import view.MainView;
 import view.ProfileManagerView;
-import view.panels.KeyConfigPanel;
+import view.panels.keyconfig.KeyConfigPanel;
 
 import javax.swing.*;
 import java.util.ArrayList;

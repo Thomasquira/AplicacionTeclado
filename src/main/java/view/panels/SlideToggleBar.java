@@ -61,10 +61,14 @@ public class SlideToggleBar extends JPanel {
         );
         g2.setPaint(gradient);
         g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+        
+        Font base = g2.getFont(); 
+        Font boldBig = base.deriveFont(Font.BOLD, base.getSize() + 2); 
+        g2.setFont(boldBig);
 
         // texto
         g2.setColor(Color.WHITE);
-        String text = appSelected ? "Aplicación" : "URL";
+        String text = appSelected ? "APP" : "URL";
         FontMetrics fm = g2.getFontMetrics();
         int textWidth = fm.stringWidth(text);
         int textAscent = fm.getAscent();
