@@ -1,11 +1,17 @@
 package main;
 
 import com.formdev.flatlaf.FlatDarkLaf;
-import controller.*;
-import model.device.*;
-import model.hardware.*;
-import model.profile.*;
-import view.*;
+import controller.DeviceController;
+import controller.KeyConfigController;
+import controller.NavigationController;
+import model.device.DeviceService;
+import model.device.MockDeviceService;
+import model.hardware.Key;
+import model.hardware.Knob;
+import model.profile.Profile;
+import view.DeviceStatusView;
+import view.MainView;
+import view.ProfileManagerView;
 import view.panels.KeyConfigPanel;
 
 import javax.swing.*;
@@ -15,14 +21,16 @@ import java.util.List;
 public class AplicacionTeclado {
 
     public static void main(String[] args) {
-        
+
         FlatDarkLaf.setup();
-        
+
         SwingUtilities.invokeLater(() -> {
 
             // ===== MODELO =====
             List<Key> keys = new ArrayList<>();
-            for (int i = 0; i < 6; i++) keys.add(new Key(i));
+            for (int i = 0; i < 6; i++) {
+                keys.add(new Key(i));
+            }
 
             List<Knob> knobs = List.of(
                     new Knob(0, Knob.Function.VOLUME),
@@ -35,11 +43,8 @@ public class AplicacionTeclado {
             DeviceService deviceService = new MockDeviceService();
 
             // ===== CONTROLADORES =====
-            DeviceController deviceController =
-                    new DeviceController(deviceService);
-
-            KeyConfigController keyConfigController =
-                    new KeyConfigController(keys, knobs);
+            DeviceController deviceController = new DeviceController(deviceService);
+            KeyConfigController keyConfigController = new KeyConfigController(profile);
 
             // ===== VISTA =====
             MainView view = new MainView();

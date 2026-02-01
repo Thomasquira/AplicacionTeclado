@@ -6,7 +6,7 @@ public interface KeyConfigListener {
 
     void onMacroSelected(int keyIndex);
 
-    void onAssignAppToKey(int keyIndex, String appName);
+    void onAssignAppToKey(int keyIndex, String app);
 
     void onAssignUrlToKey(int keyIndex, String url);
 

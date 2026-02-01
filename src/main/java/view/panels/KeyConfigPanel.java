@@ -36,16 +36,28 @@ public class KeyConfigPanel extends JPanel {
     private KeyConfigListener listener;
     private int selectedMacroIndex = -1;
 
+    // ===== Estado por tecla =====
+    private final boolean[] useApp = new boolean[6];
+    private final String[] appsPerKey = new String[6];
+    private final String[] urlsPerKey = new String[6];
+
+    // ===== Estado por knob =====
+    private final Knob.Function[] knobFunctions = new Knob.Function[2];
+    private int selectedKnobIndex = 0;
+
     public KeyConfigPanel() {
         setLayout(null);
         setBackground(new Color(22, 25, 45));
+
+        for (int i = 0; i < 6; i++) useApp[i] = true;
+        knobFunctions[0] = Knob.Function.VOLUME;
+        knobFunctions[1] = Knob.Function.BRIGHTNESS;
 
         initOptionsPanel();
         initMacroButtons();
         initKnobs();
         setupOptions();
 
-        // Selección inicial correcta
         selectElement(knobTop);
     }
 
@@ -66,11 +78,8 @@ public class KeyConfigPanel extends JPanel {
 
             btn.addActionListener(e -> {
                 selectedMacroIndex = index;
+                if (listener != null) listener.onMacroSelected(index);
                 selectElement(btn);
-
-                if (listener != null) {
-                    listener.onMacroSelected(index);
-                }
             });
 
             add(btn);
@@ -81,8 +90,14 @@ public class KeyConfigPanel extends JPanel {
         knobTop = new KnobButtonView();
         knobBottom = new KnobButtonView();
 
-        knobTop.addActionListener(e -> selectElement(knobTop));
-        knobBottom.addActionListener(e -> selectElement(knobBottom));
+        knobTop.addActionListener(e -> {
+            selectedKnobIndex = 0;
+            selectElement(knobTop);
+        });
+        knobBottom.addActionListener(e -> {
+            selectedKnobIndex = 1;
+            selectElement(knobBottom);
+        });
 
         add(knobTop);
         add(knobBottom);
@@ -101,6 +116,25 @@ public class KeyConfigPanel extends JPanel {
         }
 
         optionsGroup = new ButtonGroup();
+        for (JRadioButton rb : knobOptions) {
+            optionsGroup.add(rb);
+        }
+
+        // Listener de knobs: usa siempre selectedKnobIndex
+        for (JRadioButton rb : knobOptions) {
+            rb.addActionListener(e -> {
+                Knob.Function function =
+                        rb.getText().contains("Volumen")
+                                ? Knob.Function.VOLUME
+                                : Knob.Function.BRIGHTNESS;
+
+                knobFunctions[selectedKnobIndex] = function;
+
+                if (listener != null) {
+                    listener.onKnobFunctionChanged(selectedKnobIndex, function);
+                }
+            });
+        }
 
         appList = new JComboBox<>(new String[]{
                 "Instagram", "Discord", "Cámara", "Spotify", "Calculadora"
@@ -109,11 +143,11 @@ public class KeyConfigPanel extends JPanel {
         appList.setForeground(Color.WHITE);
 
         appList.addActionListener(e -> {
-            if (listener != null && selectedMacroIndex != -1) {
-                listener.onAssignAppToKey(
-                        selectedMacroIndex,
-                        (String) appList.getSelectedItem()
-                );
+            if (listener != null && selectedMacroIndex != -1 && appSelected) {
+                String app = (String) appList.getSelectedItem();
+                appsPerKey[selectedMacroIndex] = app;
+                useApp[selectedMacroIndex] = true;
+                listener.onAssignAppToKey(selectedMacroIndex, app);
             }
         });
 
@@ -126,21 +160,26 @@ public class KeyConfigPanel extends JPanel {
         addUrlButton = new JButton("Agregar URL");
         addUrlButton.addActionListener(e -> {
             String url = urlField.getText().trim();
-            if (!url.isEmpty()) {
-                urlList.addItem(url);
+            if (!url.isEmpty() && selectedMacroIndex != -1) {
+
+                if (((DefaultComboBoxModel<String>) urlList.getModel()).getIndexOf(url) == -1) {
+                    urlList.addItem(url);
+                }
                 urlField.setText("");
 
-                if (listener != null && selectedMacroIndex != -1) {
-                    listener.onAssignUrlToKey(selectedMacroIndex, url);
-                }
+                urlsPerKey[selectedMacroIndex] = url;
+                useApp[selectedMacroIndex] = false;
+                appSelected = false;
+                toggleIndicator.slide(false);
+                showKeyContent();
+
+                if (listener != null) listener.onAssignUrlToKey(selectedMacroIndex, url);
             }
         });
 
         initToggleBar();
         initKeyPanels();
     }
-
-    /* ================= TOGGLE BAR ================= */
 
     private void initToggleBar() {
 
@@ -198,19 +237,19 @@ public class KeyConfigPanel extends JPanel {
         urlPanel.add(urlList);
     }
 
-    /* ================= TOGGLE ACTIONS ================= */
-
     private void selectApp() {
-        if (!appSelected) {
+        if (!appSelected && selectedMacroIndex != -1) {
             appSelected = true;
+            useApp[selectedMacroIndex] = true;
             toggleIndicator.slide(true);
             showKeyContent();
         }
     }
 
     private void selectUrl() {
-        if (appSelected) {
+        if (appSelected && selectedMacroIndex != -1) {
             appSelected = false;
+            useApp[selectedMacroIndex] = false;
             toggleIndicator.slide(false);
             showKeyContent();
         }
@@ -228,8 +267,6 @@ public class KeyConfigPanel extends JPanel {
         optionsPanel.repaint();
     }
 
-    /* ================= SELECTION ================= */
-
     private void selectElement(JComponent element) {
 
         if (selectedElement != null && selectedElement != element) {
@@ -239,12 +276,36 @@ public class KeyConfigPanel extends JPanel {
 
         if (element instanceof MacroButtonView mb) {
             mb.setSelected(true);
-            appSelected = true;
-            toggleIndicator.setSelected(true);
+
+            if (selectedMacroIndex >= 0) {
+                appSelected = useApp[selectedMacroIndex];
+                toggleIndicator.setSelected(appSelected);
+
+                if (appSelected) {
+                    String app = appsPerKey[selectedMacroIndex];
+                    appList.setSelectedItem(app != null ? app : appList.getItemAt(0));
+                } else {
+                    String url = urlsPerKey[selectedMacroIndex];
+                    if (url != null) {
+                        if (((DefaultComboBoxModel<String>) urlList.getModel()).getIndexOf(url) == -1)
+                            urlList.addItem(url);
+                        urlList.setSelectedItem(url);
+                    }
+                }
+            }
         }
 
         if (element instanceof KnobButtonView kb) {
             kb.setSelected(true);
+
+            selectedKnobIndex = (element == knobTop) ? 0 : 1;
+            Knob.Function f = knobFunctions[selectedKnobIndex];
+
+            for (JRadioButton rb : knobOptions) {
+                boolean isVol = rb.getText().contains("Volumen");
+                rb.setSelected(isVol && f == Knob.Function.VOLUME ||
+                               !isVol && f == Knob.Function.BRIGHTNESS);
+            }
         }
 
         selectedElement = element;
@@ -254,7 +315,6 @@ public class KeyConfigPanel extends JPanel {
     private void showOptionsForElement(JComponent element) {
 
         optionsPanel.removeAll();
-        optionsGroup = new ButtonGroup();
 
         if (element instanceof MacroButtonView) {
 
@@ -270,25 +330,10 @@ public class KeyConfigPanel extends JPanel {
 
         } else if (element instanceof KnobButtonView) {
 
-            int knobIndex = (element == knobTop) ? 0 : 1;
             int y = 20;
-
             for (JRadioButton rb : knobOptions) {
                 rb.setBounds(20, y, 250, 30);
-                optionsGroup.add(rb);
                 optionsPanel.add(rb);
-
-                rb.addActionListener(e -> {
-                    if (listener != null) {
-                        Knob.Function function =
-                                rb.getText().contains("Volumen")
-                                        ? Knob.Function.VOLUME
-                                        : Knob.Function.BRIGHTNESS;
-
-                        listener.onKnobFunctionChanged(knobIndex, function);
-                    }
-                });
-
                 y += 40;
             }
         }
@@ -296,8 +341,6 @@ public class KeyConfigPanel extends JPanel {
         optionsPanel.revalidate();
         optionsPanel.repaint();
     }
-
-    /* ================= LAYOUT ================= */
 
     @Override
     public void doLayout() {
