@@ -1,7 +1,6 @@
 package view.panels.keyconfig;
 
 import view.panels.KeyConfigListener;
-import view.panels.SlideToggleBar;
 
 import javax.swing.*;
 import java.awt.*;
@@ -10,6 +9,7 @@ public class KeyOptionsPanel extends JPanel {
 
     private KeyConfigListener listener;
 
+    // Estado por tecla
     private final boolean[] useApp = new boolean[6];
     private final String[] apps = new String[6];
     private final String[] urls = new String[6];
@@ -99,11 +99,31 @@ public class KeyOptionsPanel extends JPanel {
                 urlList.addItem(url);
 
             urls[currentKey] = url;
-            listener.onAssignUrlToKey(currentKey, url);
+            if (listener != null) {
+                listener.onAssignUrlToKey(currentKey, url);
+            }
             urlField.setText("");
         });
+        
+        urlList.addActionListener(e -> {
+            if (listener != null && currentKey != -1 && !useApp[currentKey]) {
+                String url = (String) urlList.getSelectedItem();
+                if (url != null && !url.isEmpty()) {
+                    urls[currentKey] = url;
+                    listener.onAssignUrlToKey(currentKey, url);
+                }
+            }
+        });
+
     }
 
+    public void setListener(KeyConfigListener listener) {
+        this.listener = listener;
+    }
+
+    /**
+     * Cambio APP / URL desde el toggle
+     */
     private void onToggleChanged(boolean isApp) {
         if (currentKey == -1) return;
 
@@ -113,12 +133,36 @@ public class KeyOptionsPanel extends JPanel {
         urlField.setVisible(!isApp);
         addUrlButton.setVisible(!isApp);
         urlList.setVisible(!isApp);
+
+        if (listener == null) return;
+
+        if (isApp) {
+            // Pasamos a APP → asignamos la app actual (o la primera)
+            String app = apps[currentKey];
+            if (app == null) {
+                app = (String) appList.getItemAt(0);
+                apps[currentKey] = app;
+            }
+            appList.setSelectedItem(app);
+            listener.onAssignAppToKey(currentKey, app);
+        } else {
+            // Pasamos a URL → si ya había una URL, la re-asignamos
+            String url = urls[currentKey];
+            if (url != null) {
+                if (((DefaultComboBoxModel<String>) urlList.getModel()).getIndexOf(url) == -1)
+                    urlList.addItem(url);
+                urlList.setSelectedItem(url);
+                listener.onAssignUrlToKey(currentKey, url);
+            } else {
+                // No había URL → limpiamos selección visual
+                urlList.setSelectedIndex(-1);
+            }
+        }
     }
 
-    public void setListener(KeyConfigListener listener) {
-        this.listener = listener;
-    }
-
+    /**
+     * Cargar el estado visual de una tecla concreta
+     */
     public void loadStateForKey(int index) {
         currentKey = index;
 
@@ -139,6 +183,9 @@ public class KeyOptionsPanel extends JPanel {
                 if (((DefaultComboBoxModel<String>) urlList.getModel()).getIndexOf(url) == -1)
                     urlList.addItem(url);
                 urlList.setSelectedItem(url);
+            } else {
+                // Muy importante: que no se vea la última URL usada en otra tecla
+                urlList.setSelectedIndex(-1);
             }
         }
     }
