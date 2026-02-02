@@ -25,8 +25,12 @@ public class ControlPanel extends JPanel {
         btnKeys.addActionListener(e -> select(btnKeys));
         btnProfiles.addActionListener(e -> select(btnProfiles));
 
-        configureButton(btnKeys);
-        configureButton(btnProfiles);
+        // Configuración de ancho (solo aquí)
+        btnKeys.setButtonWidth(180);
+        btnProfiles.setButtonWidth(180);
+
+        btnKeys.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnProfiles.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         add(Box.createVerticalStrut(20));
         add(btnKeys);
@@ -34,19 +38,6 @@ public class ControlPanel extends JPanel {
         add(btnProfiles);
 
         add(Box.createVerticalGlue());
-    }
-
-    // =========================
-    // CONFIGURACIÓN DE ANCHO
-    // =========================
-    private void configureButton(ControlPanelButton btn) {
-        int height = 52;
-
-        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        btn.setMinimumSize(new Dimension(0, height));
-        btn.setPreferredSize(new Dimension(190, height));
-        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
     }
 
     // =========================

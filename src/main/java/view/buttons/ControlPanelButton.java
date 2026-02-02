@@ -23,6 +23,8 @@ public class ControlPanelButton extends JButton {
     private static final Color GLOW_HOVER = new Color(50, 150, 255); // azul
     private static final Color GLOW_SELECTED = new Color(25, 210, 80); // verde
 
+    private int buttonWidth = 140; // ancho por defecto
+
     public ControlPanelButton(String text) {
         super(text);
 
@@ -34,9 +36,32 @@ public class ControlPanelButton extends JButton {
         setForeground(Color.WHITE);
         setFont(new Font("Segoe UI Semibold", Font.PLAIN, 16));
         setCursor(new Cursor(Cursor.HAND_CURSOR));
-        setPreferredSize(new Dimension(160, 48));
 
         initHoverAnimation();
+    }
+
+    // =========================
+    // CAMBIO DE ANCHO
+    // =========================
+    public void setButtonWidth(int width) {
+        this.buttonWidth = width;
+        revalidate();
+        repaint();
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        return new Dimension(buttonWidth, 48);
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        return getPreferredSize();
+    }
+
+    @Override
+    public Dimension getMaximumSize() {
+        return getPreferredSize();
     }
 
     // =========================
@@ -143,7 +168,7 @@ public class ControlPanelButton extends JButton {
     // =========================
     private void paintGlow(Graphics2D g2, int w, int h) {
 
-        int radius = 6;
+        int radius = 5;
         int steps = 12;
 
         Color glowColor = selected ? GLOW_SELECTED : GLOW_HOVER;
